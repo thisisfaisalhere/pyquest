@@ -1,34 +1,47 @@
-# React + TypeScript + Vite
+# PyQuest
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+PyQuest is a React and TypeScript application built with Vite and the React
+Compiler.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 24
+- pnpm 11.14.0
 
-## React Compiler
+## Getting started
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Install dependencies and start the development server:
 
-Note: This will impact Vite dev & build performances.
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+pnpm install
+pnpm dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Installing dependencies also runs the `prepare` script, which configures the
+repository's Husky Git hooks.
+
+## Quality commands
+
+```sh
+pnpm format         # Format supported files with Prettier
+pnpm format:check   # Check formatting without changing files
+pnpm lint           # Run Oxlint and fail on warnings
+pnpm typecheck      # Check the TypeScript projects
+pnpm build          # Typecheck and create a production build
+pnpm check          # Run all CI quality checks
+```
+
+The pre-commit hook runs lint-staged, applying Oxlint fixes and Prettier only to
+staged files. The commit-message hook enforces
+[Conventional Commits](https://www.conventionalcommits.org/).
+
+Valid commit messages include:
+
+```text
+feat: add lesson view
+fix(ui): correct spacing
+docs: explain the development workflow
+```
+
+The full quality suite runs in GitHub Actions for pull requests and pushes to
+`main`.

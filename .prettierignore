@@ -1,0 +1,7 @@
+node_modules
+dist
+pnpm-lock.yaml
+
+# Keep generated and third-party image assets byte-for-byte unchanged.
+public/*.svg
+src/assets
