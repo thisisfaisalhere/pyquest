@@ -1,6 +1,7 @@
 import { Nova } from '../components/Nova'
 import { Brand, SoundButton } from '../components/ExperienceChrome'
 import type { ProgressV2 } from '../types'
+import { orderedMissions } from '../missions'
 
 interface LandingProps {
   savedProgress: ProgressV2 | null
@@ -25,7 +26,11 @@ export function Landing({
     ? savedProgress.missions[savedProgress.activeMissionId]
     : null
   const unfinished = !!active && !active.completed
-  const allComplete = savedProgress?.completedMissionIds.length === 2
+  const allComplete =
+    !!savedProgress &&
+    orderedMissions.every((mission) =>
+      savedProgress.completedMissionIds.includes(mission.id),
+    )
 
   return (
     <div className="mx-auto flex min-h-svh max-w-[1320px] flex-col px-5 sm:px-8">
@@ -36,7 +41,7 @@ export function Landing({
 
       <section className="grid flex-1 items-center gap-8 py-8 lg:grid-cols-[1.05fr_.95fr] lg:py-12">
         <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
-          <span className="eyebrow">Two connected Python missions</span>
+          <span className="eyebrow">Three connected Python missions</span>
           <h1 className="mt-5 font-display text-5xl leading-[.98] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-7xl">
             Learn Python by helping Nova find her way to{' '}
             <span className="text-gradient">Mars.</span>
@@ -96,8 +101,16 @@ export function Landing({
           <Nova mood="idle" />
           <div className="nav-card">
             <span>MARS BEACON</span>
-            <strong>{started ? '30 → 75' : '— — —'}</strong>
-            <i>{started ? 'SIGNAL DETECTED' : 'AWAITING NAVIGATOR'}</i>
+            <strong>
+              {allComplete ? 'LANDED' : started ? '30 → 75' : '— — —'}
+            </strong>
+            <i>
+              {allComplete
+                ? 'MARS SURFACE'
+                : started
+                  ? 'SIGNAL DETECTED'
+                  : 'AWAITING NAVIGATOR'}
+            </i>
           </div>
         </div>
       </section>

@@ -77,6 +77,42 @@ describe('experience reducer', () => {
     expect(started.completedMissionIds).toEqual(['restore-navigation'])
   })
 
+  it('unlocks Mission 3 only after Mission 2 and stores piece order once', () => {
+    expect(isMissionUnlocked(defaultState, 'landing-burn')).toBe(false)
+    expect(
+      experienceReducer(defaultState, {
+        type: 'START_MISSION',
+        missionId: 'landing-burn',
+      }),
+    ).toBe(defaultState)
+    const ready = {
+      ...defaultState,
+      completedMissionIds: [
+        'restore-navigation' as const,
+        'amplify-signal' as const,
+      ],
+    }
+    expect(isMissionUnlocked(ready, 'landing-burn')).toBe(true)
+
+    const started = experienceReducer(ready, {
+      type: 'START_MISSION',
+      missionId: 'landing-burn',
+    })
+    const ordered = experienceReducer(started, {
+      type: 'SET_PIECE_ORDER',
+      beatId: 'reserve',
+      pieceIds: ['operator-plus', 'operator-minus', 'operator-multiply'],
+    })
+    const ignoredReplacement = experienceReducer(ordered, {
+      type: 'SET_PIECE_ORDER',
+      beatId: 'reserve',
+      pieceIds: ['operator-minus'],
+    })
+    expect(
+      ignoredReplacement.missions['landing-burn']?.pieceOrders?.reserve,
+    ).toEqual(['operator-plus', 'operator-minus', 'operator-multiply'])
+  })
+
   it('restores completed learners to the map between missions', () => {
     const state = experienceReducer(defaultState, {
       type: 'RESTORE',

@@ -72,13 +72,15 @@ const beats: LessonBeat[] = [
     continueLabel: 'Continue to Launch',
     hybrid: {
       instruction: 'Drag this into print(), or type it yourself.',
-      piece: {
-        id: 'hybrid-destination',
-        source: 'destination',
-        kind: 'name',
-        accessibleLabel: 'variable name destination',
-      },
-      insertAfter: 'print(',
+      pieces: [
+        {
+          id: 'hybrid-destination',
+          source: 'destination',
+          kind: 'name',
+          accessibleLabel: 'variable name destination',
+        },
+      ],
+      target: { before: 'print(', after: ')' },
     },
   },
   {

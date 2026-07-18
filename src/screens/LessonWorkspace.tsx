@@ -4,12 +4,14 @@ import { LessonEditorSurface } from '../components/LessonEditorSurface'
 import { WorkspaceHeader, WorkspaceResults } from '../components/LessonResults'
 import { HintArea, MobileObjective } from '../components/LessonSupport'
 import { Nova } from '../components/Nova'
+import { FuelTelemetry } from '../components/LandingBurnVisuals'
 import {
   codeForNextBeat,
   sourceFromPlacements,
   validateBeat,
 } from '../missions'
 import { getBeaconStrength } from '../missions/amplify-signal'
+import { getLandingFuel } from '../missions/landing-burn'
 import type {
   ExperienceEvent,
   ExperienceState,
@@ -110,6 +112,12 @@ export function LessonWorkspace({
               label="Beacon strength"
             />
           )}
+          {mission.id === 'landing-burn' && (
+            <FuelTelemetry
+              fuel={getLandingFuel(progress)}
+              label="Landing telemetry"
+            />
+          )}
           <div>
             <span className="eyebrow">Nova</span>
             <p className="mt-3 font-display text-xl leading-snug">
@@ -160,6 +168,12 @@ export function LessonWorkspace({
               <BeaconMeter
                 strength={getBeaconStrength(progress)}
                 label="Beacon strength"
+              />
+            )}
+            {mission.id === 'landing-burn' && (
+              <FuelTelemetry
+                fuel={getLandingFuel(progress)}
+                label="Landing telemetry"
               />
             )}
             <HintArea progress={progress} beat={beat} onDispatch={onDispatch} />

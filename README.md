@@ -61,3 +61,5 @@ repository’s Actions tab when a tested revision is ready to publish.
   plans should reference it instead of duplicating those decisions.
 - [Mission 2: Amplify the Signal](docs/mission-2-ux.md) — the approved learning
   journey for numbers, addition, and updating stored values.
+- [Mission 3: Calculate the Landing Burn](docs/mission-3-ux.md) — the approved
+  learning journey for subtraction, multiplication, and Nova’s Mars landing.

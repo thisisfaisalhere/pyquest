@@ -9,7 +9,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { sourceFromPlacements } from '../missions'
 import type { AssemblySchema, CodePiece, DropSlot } from '../types'
 import { shuffleCodePieces } from './codePieceOrder'
@@ -19,6 +19,8 @@ interface CodeAssemblyProps {
   placements: Record<string, string>
   onPlace: (slotId: string, pieceId: string) => void
   onRemove: (slotId: string) => void
+  pieceOrder?: string[]
+  onPieceOrder: (pieceIds: string[]) => void
   disabled?: boolean
 }
 
@@ -27,6 +29,8 @@ export function CodeAssembly({
   placements,
   onPlace,
   onRemove,
+  pieceOrder,
+  onPieceOrder,
   disabled = false,
 }: CodeAssemblyProps) {
   const [selectedPiece, setSelectedPiece] = useState<string | null>(null)
@@ -35,10 +39,17 @@ export function CodeAssembly({
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor),
   )
-  const orderedPieces = useMemo(
-    () => shuffleCodePieces(schema.pieces),
-    [schema],
-  )
+  const orderedPieces = useMemo(() => {
+    const saved = pieceOrder
+      ?.map((id) => schema.pieces.find((piece) => piece.id === id))
+      .filter((piece): piece is CodePiece => !!piece)
+    return saved?.length === schema.pieces.length
+      ? saved
+      : shuffleCodePieces(schema.pieces)
+  }, [pieceOrder, schema])
+  useEffect(() => {
+    if (!pieceOrder) onPieceOrder(orderedPieces.map((piece) => piece.id))
+  }, [onPieceOrder, orderedPieces, pieceOrder])
   const placedPieceIds = new Set(Object.values(placements))
 
   function place(slotId: string, pieceId: string) {

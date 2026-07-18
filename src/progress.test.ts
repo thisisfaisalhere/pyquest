@@ -121,4 +121,41 @@ describe('local progress', () => {
     )
     expect(loadProgress()).toBeNull()
   })
+
+  it('restores existing V2 saves and Mission 3 piece ordering', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 2,
+        phase: 'lesson',
+        activeMissionId: 'landing-burn',
+        completedMissionIds: ['restore-navigation', 'amplify-signal'],
+        soundEnabled: true,
+        missions: {
+          'restore-navigation': {
+            ...createMissionProgress('complete'),
+            completed: true,
+          },
+          'amplify-signal': {
+            ...createMissionProgress('complete'),
+            completed: true,
+          },
+          'landing-burn': {
+            ...createMissionProgress('lesson'),
+            pieceOrders: {
+              reserve: ['operator-multiply', 'operator-plus', 'operator-minus'],
+            },
+          },
+        },
+      }),
+    )
+    expect(
+      loadProgress()?.missions['landing-burn']?.pieceOrders?.reserve,
+    ).toEqual(['operator-multiply', 'operator-plus', 'operator-minus'])
+
+    const legacyV2 = loadProgress()!
+    delete legacyV2.missions['restore-navigation']?.pieceOrders
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(legacyV2))
+    expect(loadProgress()).not.toBeNull()
+  })
 })

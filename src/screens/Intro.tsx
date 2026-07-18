@@ -1,6 +1,7 @@
 import { BeaconWave } from '../components/BeaconVisuals'
 import { Brand, SoundButton } from '../components/ExperienceChrome'
 import { Nova } from '../components/Nova'
+import { LandingTelemetryCard } from '../components/LandingBurnVisuals'
 import type { MissionDefinition, RuntimeStatus } from '../types'
 
 interface IntroProps {
@@ -29,6 +30,7 @@ export function Intro({
   const current = mission.intro[step]
   const isFinal = step === mission.intro.length - 1
   const isBeacon = mission.id === 'amplify-signal'
+  const isLanding = mission.id === 'landing-burn'
 
   return (
     <div className="mx-auto flex min-h-svh max-w-[1200px] flex-col px-5 sm:px-8">
@@ -39,20 +41,39 @@ export function Intro({
       <section className="grid flex-1 items-center gap-8 pb-12 lg:grid-cols-2">
         <div className="relative flex min-h-[390px] items-center justify-center">
           <div className="intro-console">
-            <span>{isBeacon ? 'MARS APPROACH BEACON' : 'FLIGHT CARD'}</span>
+            <span>
+              {isLanding
+                ? 'MARS DESCENT'
+                : isBeacon
+                  ? 'MARS APPROACH BEACON'
+                  : 'FLIGHT CARD'}
+            </span>
             <strong>
-              {isBeacon ? '30 / 75' : step >= 1 ? 'MARS' : 'ENCRYPTED'}
+              {isLanding
+                ? 'WINDOW 01'
+                : isBeacon
+                  ? '30 / 75'
+                  : step >= 1
+                    ? 'MARS'
+                    : 'ENCRYPTED'}
             </strong>
             <i className="text-warning">
-              {isBeacon
-                ? 'SIGNAL TOO WEAK'
-                : step >= 1
-                  ? 'MEMORY MISMATCH'
-                  : 'SCANNING'}
+              {isLanding
+                ? 'CALCULATION REQUIRED'
+                : isBeacon
+                  ? 'SIGNAL TOO WEAK'
+                  : step >= 1
+                    ? 'MEMORY MISMATCH'
+                    : 'SCANNING'}
             </i>
           </div>
           {isBeacon && <BeaconWave strength={30} />}
-          <Nova mood={step === 0 && isBeacon ? 'concerned' : 'thinking'} />
+          {isLanding && <LandingTelemetryCard />}
+          <Nova
+            mood={
+              step === 0 && (isBeacon || isLanding) ? 'concerned' : 'thinking'
+            }
+          />
         </div>
 
         <div className="glass-panel max-w-xl p-6 sm:p-9">
@@ -100,9 +121,11 @@ export function Intro({
                 disabled={runtimeStatus !== 'ready'}
               >
                 {runtimeStatus === 'ready'
-                  ? isBeacon
-                    ? 'Open signal console'
-                    : 'Open navigation console'
+                  ? isLanding
+                    ? 'Open landing console'
+                    : isBeacon
+                      ? 'Open signal console'
+                      : 'Open navigation console'
                   : 'Preparing Python console…'}
                 {runtimeStatus === 'ready' && <span aria-hidden="true">→</span>}
               </button>

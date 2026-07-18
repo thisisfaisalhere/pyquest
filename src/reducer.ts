@@ -51,6 +51,7 @@ export function experienceReducer(
       }
     }
     case 'START_MISSION': {
+      if (!isMissionUnlocked(state, event.missionId)) return state
       const saved = state.missions[event.missionId]
       const progress =
         saved && !saved.completed ? saved : createMissionProgress()
@@ -116,6 +117,15 @@ export function experienceReducer(
       delete placements[event.slotId]
       return updateCurrent(state, { ...current, placements })
     }
+    case 'SET_PIECE_ORDER':
+      if (!current || current.pieceOrders?.[event.beatId]) return state
+      return updateCurrent(state, {
+        ...current,
+        pieceOrders: {
+          ...current.pieceOrders,
+          [event.beatId]: event.pieceIds,
+        },
+      })
     case 'UPDATE_CODE':
       return current
         ? updateCurrent(state, { ...current, code: event.code })
@@ -178,6 +188,7 @@ export function experienceReducer(
           beatIndex: current.beatIndex + 1,
           code: event.code,
           placements: {},
+          pieceOrders: current.pieceOrders,
           hintLevel: 0,
           failedAttempts: 0,
         }),
@@ -247,8 +258,6 @@ export function isMissionUnlocked(
   state: Pick<ExperienceState, 'completedMissionIds'>,
   missionId: MissionId,
 ): boolean {
-  return (
-    missionId === 'restore-navigation' ||
-    state.completedMissionIds.includes('restore-navigation')
-  )
+  const prerequisite = missions[missionId].prerequisiteMissionId
+  return !prerequisite || state.completedMissionIds.includes(prerequisite)
 }

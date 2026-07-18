@@ -72,13 +72,18 @@ const beats: LessonBeat[] = [
     continueLabel: 'Continue to Decode',
     hybrid: {
       instruction: 'Drag + into the open space, or type it yourself.',
-      piece: {
-        id: 'hybrid-plus',
-        source: '+',
-        kind: 'operator',
-        accessibleLabel: 'addition operator plus',
+      pieces: [
+        {
+          id: 'hybrid-plus',
+          source: '+',
+          kind: 'operator',
+          accessibleLabel: 'addition operator plus',
+        },
+      ],
+      target: {
+        before: 'signal_strength = signal_strength',
+        after: 'boost',
       },
-      insertAfter: 'signal_strength = signal_strength ',
     },
   },
   {
@@ -107,6 +112,7 @@ export const amplifySignalMission: MissionDefinition = {
   number: 2,
   title: 'Amplify the Signal',
   shortTitle: 'Beacon',
+  prerequisiteMissionId: 'restore-navigation',
   intro: [
     {
       eyebrow: 'Signal identified',
