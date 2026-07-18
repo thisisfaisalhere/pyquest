@@ -53,8 +53,8 @@ sequence.
   contexts:
   - State context for reading experience state.
   - Dispatch context for sending events without unnecessary rerenders.
-- Keep phase navigation inside the reducer; do not introduce URL routing for
-  this single-mission experience.
+- Keep phase and mission navigation inside the reducer; do not introduce URL
+  routing for this compact multi-mission experience.
 - Separate serializable progress state from transient state such as active
   drags, worker instances, timers, and audio contexts.
 - Persist reducer state through a storage adapter rather than accessing

@@ -9,16 +9,21 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core'
 import type { ReactNode } from 'react'
+import type { CodePiece } from '../types'
 
 interface HybridInsertProps {
   children: ReactNode
   onInsert: () => void
+  instruction: string
+  piece: CodePiece
   disabled?: boolean
 }
 
 export function HybridInsert({
   children,
   onInsert,
+  instruction,
+  piece,
   disabled = false,
 }: HybridInsertProps) {
   const sensors = useSensors(
@@ -33,10 +38,8 @@ export function HybridInsert({
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          Drag this into <code>print()</code>, or type it yourself.
-        </p>
-        <HybridPiece onInsert={onInsert} disabled={disabled} />
+        <p className="text-sm text-muted">{instruction}</p>
+        <HybridPiece piece={piece} onInsert={onInsert} disabled={disabled} />
       </div>
       <EditorDropZone>{children}</EditorDropZone>
     </DndContext>
@@ -44,14 +47,16 @@ export function HybridInsert({
 }
 
 function HybridPiece({
+  piece,
   onInsert,
   disabled,
 }: {
+  piece: CodePiece
   onInsert: () => void
   disabled: boolean
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({ id: 'hybrid-destination', disabled })
+    useDraggable({ id: piece.id, disabled })
   return (
     <button
       ref={setNodeRef}
@@ -65,11 +70,11 @@ function HybridPiece({
           : undefined
       }
       onClick={onInsert}
-      aria-label="Insert destination into the print parentheses"
+      aria-label={`Insert ${piece.accessibleLabel} into the editor`}
       {...listeners}
       {...attributes}
     >
-      destination
+      {piece.source}
     </button>
   )
 }

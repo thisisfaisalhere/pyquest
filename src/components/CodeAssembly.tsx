@@ -9,11 +9,13 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import { useState } from 'react'
-import { pieces, slots, sourceFromPlacements } from '../mission'
-import type { CodePiece, DropSlot } from '../types'
+import { useMemo, useState } from 'react'
+import { sourceFromPlacements } from '../missions'
+import type { AssemblySchema, CodePiece, DropSlot } from '../types'
+import { shuffleCodePieces } from './codePieceOrder'
 
 interface CodeAssemblyProps {
+  schema: AssemblySchema
   placements: Record<string, string>
   onPlace: (slotId: string, pieceId: string) => void
   onRemove: (slotId: string) => void
@@ -21,6 +23,7 @@ interface CodeAssemblyProps {
 }
 
 export function CodeAssembly({
+  schema,
   placements,
   onPlace,
   onRemove,
@@ -32,12 +35,16 @@ export function CodeAssembly({
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor),
   )
+  const orderedPieces = useMemo(
+    () => shuffleCodePieces(schema.pieces),
+    [schema],
+  )
   const placedPieceIds = new Set(Object.values(placements))
 
   function place(slotId: string, pieceId: string) {
-    const slot = slots.find((item) => item.id === slotId)
-    const piece = pieces.find((item) => item.id === pieceId)
-    if (!slot || !piece || slot.accepts !== piece.kind) return
+    const slot = schema.slots.find((item) => item.id === slotId)
+    const piece = schema.pieces.find((item) => item.id === pieceId)
+    if (!slot || !piece || !slot.accepts.includes(piece.kind)) return
     onPlace(slotId, pieceId)
     setSelectedPiece(null)
   }
@@ -46,6 +53,8 @@ export function CodeAssembly({
     setActivePiece(null)
     if (event.over) place(String(event.over.id), String(event.active.id))
   }
+
+  const complete = schema.slots.every((slot) => placements[slot.id])
 
   return (
     <DndContext
@@ -63,13 +72,19 @@ export function CodeAssembly({
       <div className="space-y-5">
         <div>
           <p className="mb-2 text-xs font-bold tracking-[0.18em] text-muted uppercase">
-            Build your Python line
+            {schema.instruction}
           </p>
-          <div className="grid grid-cols-[1.5fr_.65fr_1fr] gap-2">
-            {slots.map((slot) => (
+          <div
+            className="grid gap-2"
+            style={{
+              gridTemplateColumns: `repeat(${schema.slots.length}, minmax(0, 1fr))`,
+            }}
+          >
+            {schema.slots.map((slot) => (
               <AssemblySlot
                 key={slot.id}
                 slot={slot}
+                pieces={schema.pieces}
                 pieceId={placements[slot.id]}
                 selectedPiece={selectedPiece}
                 disabled={disabled}
@@ -85,7 +100,7 @@ export function CodeAssembly({
             Python pieces
           </p>
           <div className="flex min-h-14 flex-wrap gap-2">
-            {pieces
+            {orderedPieces
               .filter((piece) => !placedPieceIds.has(piece.id))
               .map((piece) => (
                 <DraggablePiece
@@ -100,26 +115,28 @@ export function CodeAssembly({
                   }
                 />
               ))}
-            {placedPieceIds.size === pieces.length && (
+            {complete && (
               <span className="flex items-center gap-2 text-sm text-success">
-                <span aria-hidden="true">✓</span> Line assembled
+                <span aria-hidden="true">✓</span> Code assembled
               </span>
             )}
           </div>
         </div>
 
         <div className="code-preview" aria-label="Generated Python code">
-          <span className="mr-3 select-none text-[#657196]">1</span>
-          <code>
-            {sourceFromPlacements(placements) || '# Your code appears here'}
-          </code>
+          <pre>
+            <code>
+              {sourceFromPlacements(schema, placements) ||
+                '# Your code appears here'}
+            </code>
+          </pre>
         </div>
       </div>
 
       <DragOverlay>
         {activePiece ? (
           <span className="code-piece is-dragging">
-            {pieces.find((piece) => piece.id === activePiece)?.source}
+            {schema.pieces.find((piece) => piece.id === activePiece)?.source}
           </span>
         ) : null}
       </DragOverlay>
@@ -156,6 +173,14 @@ function DraggablePiece({
       aria-label={`${piece.accessibleLabel}. Click to select or drag to its slot.`}
       {...listeners}
       {...attributes}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter') {
+          listeners?.onKeyDown?.(event)
+          return
+        }
+        event.preventDefault()
+        onSelect()
+      }}
     >
       {piece.source}
     </button>
@@ -164,6 +189,7 @@ function DraggablePiece({
 
 function AssemblySlot({
   slot,
+  pieces,
   pieceId,
   selectedPiece,
   disabled,
@@ -171,6 +197,7 @@ function AssemblySlot({
   onRemove,
 }: {
   slot: DropSlot
+  pieces: CodePiece[]
   pieceId?: string
   selectedPiece: string | null
   disabled: boolean
@@ -180,7 +207,7 @@ function AssemblySlot({
   const { setNodeRef, isOver } = useDroppable({ id: slot.id, disabled })
   const piece = pieces.find((item) => item.id === pieceId)
   const compatibleSelected = pieces.find(
-    (item) => item.id === selectedPiece && item.kind === slot.accepts,
+    (item) => item.id === selectedPiece && slot.accepts.includes(item.kind),
   )
 
   return (
@@ -196,7 +223,7 @@ function AssemblySlot({
       aria-label={
         piece
           ? `${slot.label} slot contains ${piece.accessibleLabel}. Click to remove.`
-          : `${slot.label} slot, accepts ${slot.accepts}`
+          : `${slot.label} slot, accepts ${slot.accepts.join(' or ')}`
       }
     >
       <span className="slot-label">{slot.label}</span>
