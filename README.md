@@ -3,6 +3,11 @@
 PyQuest is a React and TypeScript application built with Vite and the React
 Compiler.
 
+## Play the mission
+
+[Launch PyQuest](https://thisisfaisalhere.github.io/pyquest/) and help Nova
+restore her route to Mars by writing real Python in the browser.
+
 ## Requirements
 
 - Node.js 24
@@ -45,3 +50,9 @@ docs: explain the development workflow
 
 The full quality suite runs in GitHub Actions for pull requests and pushes to
 `main`.
+
+## Project plans
+
+- [Technical foundation](docs/technical-foundation.md) — the approved source of
+  truth for the engineering stack and architecture. Future UX and implementation
+  plans should reference it instead of duplicating those decisions.
