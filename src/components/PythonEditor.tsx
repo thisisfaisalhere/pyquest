@@ -6,7 +6,7 @@ import { EditorState } from '@codemirror/state'
 import { EditorView, highlightActiveLine, lineNumbers } from '@codemirror/view'
 
 export interface PythonEditorHandle {
-  insertInsidePrint: (text: string) => void
+  insertAfter: (marker: string, text: string) => void
   focus: () => void
 }
 
@@ -96,13 +96,15 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(
     }, [value])
 
     useImperativeHandle(ref, () => ({
-      insertInsidePrint(text: string) {
+      insertAfter(marker: string, text: string) {
         const view = viewRef.current
         if (!view) return
         const source = view.state.doc.toString()
-        const emptyPrint = source.indexOf('print()')
+        const markerIndex = source.lastIndexOf(marker)
         const from =
-          emptyPrint >= 0 ? emptyPrint + 6 : view.state.selection.main.head
+          markerIndex >= 0
+            ? markerIndex + marker.length
+            : view.state.selection.main.head
         view.dispatch({
           changes: { from, insert: text },
           selection: { anchor: from + text.length },

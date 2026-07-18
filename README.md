@@ -51,8 +51,13 @@ docs: explain the development workflow
 The full quality suite runs in GitHub Actions for pull requests and pushes to
 `main`.
 
+GitHub Pages deployment is manual. Run **Deploy GitHub Pages** from the
+repository’s Actions tab when a tested revision is ready to publish.
+
 ## Project plans
 
 - [Technical foundation](docs/technical-foundation.md) — the approved source of
   truth for the engineering stack and architecture. Future UX and implementation
   plans should reference it instead of duplicating those decisions.
+- [Mission 2: Amplify the Signal](docs/mission-2-ux.md) — the approved learning
+  journey for numbers, addition, and updating stored values.

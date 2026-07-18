@@ -545,6 +545,12 @@ button:disabled {
   font-size: 1rem;
 }
 
+.code-preview pre {
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
 .code-preview code {
   color: #e4e9ff;
 }
@@ -983,6 +989,273 @@ button:disabled {
   border-radius: 50%;
 }
 
+.beacon-meter {
+  padding: 13px 14px;
+  font-family: var(--font-mono);
+  background: rgba(78, 220, 231, 0.05);
+  border: 1px solid rgba(78, 220, 231, 0.16);
+  border-radius: 13px;
+}
+
+.beacon-meter > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.beacon-meter span {
+  color: var(--color-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.beacon-meter strong {
+  color: var(--color-cyan);
+  font-size: 0.8rem;
+}
+
+.beacon-meter > i {
+  display: block;
+  height: 7px;
+  margin-top: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+}
+
+.beacon-meter b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-cyan));
+  border-radius: inherit;
+  box-shadow: 0 0 12px rgba(78, 220, 231, 0.45);
+  transition: width 300ms ease;
+}
+
+.beacon-wave {
+  position: absolute;
+  right: 4%;
+  bottom: 14%;
+  display: grid;
+  width: 130px;
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.beacon-wave i {
+  position: absolute;
+  width: 38px;
+  aspect-ratio: 1;
+  border: 2px solid rgba(78, 220, 231, 0.35);
+  border-radius: 50%;
+  animation: beacon-ripple 1.8s ease-out infinite;
+}
+
+.beacon-wave i:nth-child(2) {
+  width: 68px;
+  animation-delay: 0.3s;
+}
+
+.beacon-wave i:nth-child(3) {
+  width: 98px;
+  animation-delay: 0.6s;
+}
+
+.beacon-wave span {
+  z-index: 1;
+  display: grid;
+  width: 48px;
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  background: #0a1530;
+  border: 1px solid rgba(78, 220, 231, 0.35);
+  border-radius: 50%;
+  box-shadow: 0 0 25px rgba(78, 220, 231, 0.2);
+}
+
+.journey-map {
+  position: relative;
+  min-height: 330px;
+  margin-block: 18px 4px;
+}
+
+.journey-map svg {
+  position: absolute;
+  inset: 5% 0 auto;
+  width: 100%;
+}
+
+.beacon-path {
+  transition:
+    stroke 300ms ease,
+    stroke-opacity 300ms ease;
+}
+
+.journey-ship,
+.journey-mars,
+.journey-beacon {
+  position: absolute;
+  z-index: 2;
+}
+
+.journey-ship {
+  top: 65%;
+  left: 6%;
+  padding: 10px 14px;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  background: #151f42;
+  border: 1px solid rgba(139, 124, 255, 0.38);
+  border-radius: 999px;
+  box-shadow: 0 0 25px rgba(139, 124, 255, 0.15);
+  animation: ship-launch 1.2s ease-out both;
+}
+
+.journey-mars {
+  top: 25%;
+  right: 25%;
+  width: 86px;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 35% 35%, #ffb090, transparent 10%),
+    radial-gradient(circle at 65% 65%, #923c43, transparent 14%),
+    radial-gradient(circle at 35% 30%, #f28b6d, #b24b4a 65%, #50203d);
+  border-radius: 50%;
+  box-shadow: 0 0 55px rgba(255, 125, 125, 0.22);
+}
+
+.journey-beacon {
+  top: 8%;
+  right: 1%;
+  display: flex;
+  flex-direction: column;
+  min-width: 128px;
+  padding: 11px 13px;
+  font-family: var(--font-mono);
+  background: rgba(10, 19, 43, 0.9);
+  border: 1px solid rgba(139, 124, 255, 0.28);
+  border-radius: 12px;
+}
+
+.journey-beacon span {
+  color: var(--color-cyan);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.journey-beacon strong,
+.journey-beacon i {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+}
+
+.journey-beacon i {
+  margin-top: 4px;
+  color: var(--color-warning);
+  font-style: normal;
+}
+
+.journey-map.is-clear .journey-beacon {
+  border-color: rgba(110, 231, 183, 0.4);
+  box-shadow: 0 0 30px rgba(110, 231, 183, 0.12);
+}
+
+.journey-map.is-clear .journey-beacon i {
+  color: var(--color-success);
+}
+
+.mission-node-grid {
+  display: grid;
+  gap: 13px;
+  margin-top: 4px;
+}
+
+.mission-node-card,
+.future-node-card {
+  min-width: 0;
+  padding: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(21, 31, 66, 0.85),
+    rgba(9, 16, 39, 0.88)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 17px;
+}
+
+.mission-node-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+}
+
+.mission-node-card > div span,
+.future-node-card > span {
+  color: var(--color-cyan);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.mission-node-card > div i {
+  color: var(--color-warning);
+  font-size: 0.55rem;
+  font-style: normal;
+  letter-spacing: 0.1em;
+}
+
+.mission-node-card.is-complete > div i {
+  color: var(--color-success);
+}
+
+.mission-node-card.is-active {
+  border-color: rgba(78, 220, 231, 0.28);
+  box-shadow: 0 12px 30px rgba(78, 220, 231, 0.07);
+}
+
+.mission-node-card h2,
+.future-node-card strong {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.mission-node-card p,
+.future-node-card p {
+  margin-top: 5px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.node-action {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0;
+  color: var(--color-cyan);
+  font-size: 0.78rem;
+  font-weight: 750;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.future-node-card {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
 @media (min-width: 1024px) {
   .lesson-grid {
     grid-template-columns: minmax(285px, 0.4fr) minmax(0, 0.6fr);
@@ -994,6 +1267,10 @@ button:disabled {
 
   .code-area {
     padding: 28px;
+  }
+
+  .mission-node-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1044,6 +1321,31 @@ button:disabled {
 
   .ship-node {
     left: 2%;
+  }
+
+  .journey-map {
+    min-height: 255px;
+  }
+
+  .journey-mars {
+    top: 28%;
+    right: 22%;
+    width: 62px;
+  }
+
+  .journey-beacon {
+    right: 0;
+    min-width: 112px;
+  }
+
+  .journey-ship {
+    left: 1%;
+  }
+
+  .beacon-wave {
+    right: 0;
+    bottom: 8%;
+    scale: 0.8;
   }
 }
 
@@ -1140,6 +1442,17 @@ button:disabled {
   to {
     opacity: 0.25;
     r: 11px;
+  }
+}
+
+@keyframes beacon-ripple {
+  from {
+    opacity: 0.8;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
   }
 }
 
