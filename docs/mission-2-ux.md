@@ -23,8 +23,9 @@ unfamiliar syntax and fades completely by the final checkpoint.
   preference, reduced motion, and non-punitive errors.
 - Resolve the beacon into a safe approach corridor without having Nova arrive
   at Mars.
-- Keep both completed missions reviewable from the map and show only an
-  atmospheric, non-interactive deep-space echo beyond them.
+- Keep both completed missions reviewable from the map. Once Mission 3 is
+  available, resolve the former atmospheric echo into its landing-telemetry
+  mission node.
 
 ## Learning beats
 

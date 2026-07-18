@@ -3,7 +3,7 @@ export type ExperiencePhase =
 
 export type MissionPhase = Exclude<ExperiencePhase, 'landing' | 'map'>
 
-export type MissionId = 'restore-navigation' | 'amplify-signal'
+export type MissionId = 'restore-navigation' | 'amplify-signal' | 'landing-burn'
 
 export type InputMode = 'assemble' | 'hybrid' | 'editor'
 
@@ -55,8 +55,11 @@ export interface AssemblySchema {
 
 export interface HybridSchema {
   instruction: string
-  piece: CodePiece
-  insertAfter: string
+  pieces: CodePiece[]
+  target: {
+    before: string
+    after: string
+  }
 }
 
 export interface LessonBeat {
@@ -84,6 +87,7 @@ export interface MissionDefinition {
   number: number
   title: string
   shortTitle: string
+  prerequisiteMissionId?: MissionId
   intro: IntroMoment[]
   beats: LessonBeat[]
   celebration: {
@@ -109,6 +113,7 @@ export interface MissionProgress {
   completedBeats: string[]
   code: string
   placements: Record<string, string>
+  pieceOrders?: Record<string, string[]>
   hintLevel: number
   failedAttempts: number
   completed: boolean
@@ -154,6 +159,7 @@ export type ExperienceEvent =
   | { type: 'OPEN_CONSOLE' }
   | { type: 'PLACE_PIECE'; slotId: string; pieceId: string }
   | { type: 'REMOVE_PIECE'; slotId: string }
+  | { type: 'SET_PIECE_ORDER'; beatId: string; pieceIds: string[] }
   | { type: 'UPDATE_CODE'; code: string }
   | {
       type: 'RUN_SUCCESS'

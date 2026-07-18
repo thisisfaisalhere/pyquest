@@ -36,17 +36,28 @@ export function LessonEditorSurface({
             onDispatch({ type: 'PLACE_PIECE', slotId, pieceId })
           }
           onRemove={(slotId) => onDispatch({ type: 'REMOVE_PIECE', slotId })}
+          pieceOrder={progress.pieceOrders?.[beat.id]}
+          onPieceOrder={(pieceIds) =>
+            onDispatch({ type: 'SET_PIECE_ORDER', beatId: beat.id, pieceIds })
+          }
           disabled={disabled}
         />
       ) : beat.inputMode === 'hybrid' && beat.hybrid ? (
         <HybridInsert
           instruction={beat.hybrid.instruction}
-          piece={beat.hybrid.piece}
+          pieces={beat.hybrid.pieces}
+          pieceOrder={progress.pieceOrders?.[beat.id]}
+          onPieceOrder={(pieceIds) =>
+            onDispatch({ type: 'SET_PIECE_ORDER', beatId: beat.id, pieceIds })
+          }
           disabled={disabled}
-          onInsert={() =>
-            editorRef.current?.insertAfter(
-              beat.hybrid!.insertAfter,
-              beat.hybrid!.piece.source,
+          onInsert={(piece) =>
+            editorRef.current?.replaceBetween(
+              beat.hybrid!.target.before,
+              beat.hybrid!.target.after,
+              beat.hybrid!.target.before.endsWith('(')
+                ? piece.source
+                : ` ${piece.source} `,
             )
           }
         >

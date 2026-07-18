@@ -1,0 +1,96 @@
+.landing-telemetry {
+  padding: 13px 14px;
+  font-family: var(--font-mono);
+  background: rgba(245, 199, 107, 0.045);
+  border: 1px solid rgba(245, 199, 107, 0.17);
+  border-radius: 13px;
+}
+
+.landing-telemetry > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.landing-telemetry span,
+.landing-telemetry small {
+  color: var(--color-muted);
+  font-size: 0.59rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.landing-telemetry strong {
+  color: var(--color-warning);
+  font-size: 0.8rem;
+}
+
+.landing-telemetry > i {
+  display: block;
+  height: 7px;
+  margin-block: 10px 7px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 999px;
+}
+
+.landing-telemetry b {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-error), var(--color-warning));
+  border-radius: inherit;
+  box-shadow: 0 0 12px rgba(245, 199, 107, 0.35);
+  transition: width 300ms ease;
+}
+
+.landing-intro-visual {
+  position: absolute;
+  right: 2%;
+  bottom: 13%;
+  z-index: 2;
+  display: flex;
+  min-width: 145px;
+  flex-direction: column;
+  padding: 14px;
+  font-family: var(--font-mono);
+  background: rgba(8, 17, 40, 0.82);
+  border: 1px solid rgba(245, 199, 107, 0.2);
+  border-radius: 14px;
+  box-shadow: 0 0 28px rgba(245, 199, 107, 0.08);
+}
+
+.landing-intro-visual span,
+.landing-intro-visual i {
+  color: var(--color-muted);
+  font-size: 0.55rem;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+
+.landing-intro-visual strong {
+  margin-block: 5px;
+  color: var(--color-warning);
+}
+
+.landing-intro-visual div {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.landing-intro-visual b {
+  width: 30%;
+  height: 4px;
+  background: var(--color-success);
+  border-radius: 999px;
+  animation: landing-scan 1.2s ease-in-out infinite alternate;
+}
+
+.landing-intro-visual b:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.landing-intro-visual b:nth-child(3) {
+  animation-delay: 0.4s;
+}

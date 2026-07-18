@@ -8,14 +8,17 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
-import type { ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import type { CodePiece } from '../types'
+import { shuffleCodePieces } from './codePieceOrder'
 
 interface HybridInsertProps {
   children: ReactNode
-  onInsert: () => void
+  onInsert: (piece: CodePiece) => void
   instruction: string
-  piece: CodePiece
+  pieces: CodePiece[]
+  pieceOrder?: string[]
+  onPieceOrder: (pieceIds: string[]) => void
   disabled?: boolean
 }
 
@@ -23,7 +26,9 @@ export function HybridInsert({
   children,
   onInsert,
   instruction,
-  piece,
+  pieces,
+  pieceOrder,
+  onPieceOrder,
   disabled = false,
 }: HybridInsertProps) {
   const sensors = useSensors(
@@ -31,15 +36,36 @@ export function HybridInsert({
     useSensor(KeyboardSensor),
   )
 
+  const orderedPieces = useMemo(() => {
+    const saved = pieceOrder
+      ?.map((id) => pieces.find((piece) => piece.id === id))
+      .filter((piece): piece is CodePiece => !!piece)
+    return saved?.length === pieces.length ? saved : shuffleCodePieces(pieces)
+  }, [pieceOrder, pieces])
+
+  useEffect(() => {
+    if (!pieceOrder) onPieceOrder(orderedPieces.map((piece) => piece.id))
+  }, [onPieceOrder, orderedPieces, pieceOrder])
+
   function handleDragEnd(event: DragEndEvent) {
-    if (event.over?.id === 'hybrid-editor') onInsert()
+    const piece = pieces.find((item) => item.id === event.active.id)
+    if (event.over?.id === 'hybrid-editor' && piece) onInsert(piece)
   }
 
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">{instruction}</p>
-        <HybridPiece piece={piece} onInsert={onInsert} disabled={disabled} />
+        <div className="flex flex-wrap gap-2">
+          {orderedPieces.map((piece) => (
+            <HybridPiece
+              key={piece.id}
+              piece={piece}
+              onInsert={() => onInsert(piece)}
+              disabled={disabled}
+            />
+          ))}
+        </div>
       </div>
       <EditorDropZone>{children}</EditorDropZone>
     </DndContext>

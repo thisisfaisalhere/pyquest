@@ -7,6 +7,7 @@ import type {
   ProgressV1,
   ProgressV2,
 } from './types'
+import { missions } from './missions'
 
 export const STORAGE_KEY = 'pyquest.progress.v2'
 export const LEGACY_STORAGE_KEY = 'pyquest.progress.v1'
@@ -21,6 +22,7 @@ export function createMissionProgress(
     completedBeats: [],
     code: '',
     placements: {},
+    pieceOrders: {},
     hintLevel: 0,
     failedAttempts: 0,
     completed: false,
@@ -95,6 +97,7 @@ export function migrateProgressV1(progress: ProgressV1): ProgressV2 {
         completedBeats: progress.completedBeats,
         code: progress.code,
         placements: progress.placements,
+        pieceOrders: {},
         hintLevel: progress.hintLevel,
         failedAttempts: progress.failedAttempts,
         completed,
@@ -151,16 +154,24 @@ function isMissionProgress(
 ): value is MissionProgress {
   if (!value || typeof value !== 'object') return false
   const item = value as Partial<MissionProgress>
-  const maxIntroStep = missionId === 'restore-navigation' ? 2 : 1
+  const mission = missions[missionId]
   return (
     isMissionPhase(item.phase) &&
-    isIntegerInRange(item.introStep, 0, maxIntroStep) &&
-    isIntegerInRange(item.beatIndex, 0, 2) &&
+    isIntegerInRange(item.introStep, 0, mission.intro.length - 1) &&
+    isIntegerInRange(item.beatIndex, 0, mission.beats.length - 1) &&
     Array.isArray(item.completedBeats) &&
     item.completedBeats.every((beat) => typeof beat === 'string') &&
     typeof item.code === 'string' &&
     !!item.placements &&
     typeof item.placements === 'object' &&
+    (item.pieceOrders === undefined ||
+      (!!item.pieceOrders &&
+        typeof item.pieceOrders === 'object' &&
+        Object.values(item.pieceOrders).every(
+          (order) =>
+            Array.isArray(order) &&
+            order.every((pieceId) => typeof pieceId === 'string'),
+        ))) &&
     typeof item.hintLevel === 'number' &&
     typeof item.failedAttempts === 'number' &&
     typeof item.completed === 'boolean'
@@ -184,7 +195,11 @@ function isMissionPhase(value: unknown): value is MissionPhase {
 }
 
 function isMissionId(value: unknown): value is MissionId {
-  return value === 'restore-navigation' || value === 'amplify-signal'
+  return (
+    value === 'restore-navigation' ||
+    value === 'amplify-signal' ||
+    value === 'landing-burn'
+  )
 }
 
 function isIntegerInRange(

@@ -4,9 +4,11 @@ import { bracketMatching } from '@codemirror/language'
 import { python } from '@codemirror/lang-python'
 import { EditorState } from '@codemirror/state'
 import { EditorView, highlightActiveLine, lineNumbers } from '@codemirror/view'
+import { replaceBetweenSource } from './editorSource'
 
 export interface PythonEditorHandle {
   insertAfter: (marker: string, text: string) => void
+  replaceBetween: (before: string, after: string, text: string) => void
   focus: () => void
 }
 
@@ -108,6 +110,28 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(
         view.dispatch({
           changes: { from, insert: text },
           selection: { anchor: from + text.length },
+          scrollIntoView: true,
+        })
+        view.focus()
+      },
+      replaceBetween(before: string, after: string, text: string) {
+        const view = viewRef.current
+        if (!view) return
+        const source = view.state.doc.toString()
+        const replacement = replaceBetweenSource(
+          source,
+          before,
+          after,
+          text,
+          view.state.selection.main.head,
+        )
+        view.dispatch({
+          changes: {
+            from: replacement.from,
+            to: replacement.to,
+            insert: replacement.text,
+          },
+          selection: { anchor: replacement.from + replacement.text.length },
           scrollIntoView: true,
         })
         view.focus()

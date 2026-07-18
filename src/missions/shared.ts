@@ -40,7 +40,7 @@ export function friendlyRuntimeError(
     case 'name':
       return 'Python doesn’t know that name yet. Check how the variable is spelled.'
     case 'type':
-      return 'Those values cannot be added yet. Check whether a number accidentally has quotation marks.'
+      return 'Those values cannot be calculated yet. Check whether a number accidentally has quotation marks.'
     case 'unsupported-input':
       return 'This console cannot ask for typed input yet. Use the values already in your program.'
     case 'timeout':
